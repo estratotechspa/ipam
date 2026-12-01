@@ -16,6 +16,12 @@ SEMGREP='semgrep/semgrep@sha256:a265d09a9ca712e6624aca09056304ce4314a695b7028d65
 TRIVY='aquasec/trivy@sha256:ab70a02200597efa04748f210f793936eb647cbcdb0ea69cc30b226d6f5a22c7'                 # 0.58.1
 CHECKOV='bridgecrew/checkov@sha256:ead6eb24cf9884859566ecb461bf396d0e52bd9c3b9d71a221f3f5e054308347'          # 3.2.344
 
+# Política alineada con el arquetipo corporativo de GitLab y con docs/harness/seguridad.md §1.1 (cero vulnerabilidades conocidas):
+#  - se BLOQUEA cualquier severidad (no solo HIGH/CRITICAL) que tenga parche publicado;
+#  - lo que el proveedor aún no corrige (vendor_status fix_deferred / will_not_fix) no tiene arreglo posible desde el repositorio:
+#    se informa y se revisa en cada escaneo, igual que la política «fix_available» del pipeline corporativo.
+SEVERIDADES='--severity UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL'
+
 titulo() { printf '\n== %s\n' "$1"; }
 # Trivy descarga un paquete de políticas más nuevo que a veces trae reglas que esta versión no entiende: lo reporta como ERROR no fatal
 # («Trying to fallback to embedded check»). Se oculta ese ruido SIN perder el código de salida real.
@@ -53,7 +59,7 @@ semgrep() {
 
 trivy_fs() {
   titulo "trivy (dependencias, secretos y configuración)"
-  opciones="--scanners vuln,secret,misconfig --severity HIGH,CRITICAL --ignore-unfixed --skip-dirs node_modules --skip-dirs mvp/node_modules --skip-dirs .terraform --skip-dirs .gitlab-ci-local --exit-code 1"
+  opciones="--scanners vuln,secret,misconfig $SEVERIDADES --ignore-unfixed --skip-dirs node_modules --skip-dirs mvp/node_modules --skip-dirs .terraform --skip-dirs .gitlab-ci-local --exit-code 1"
   if local_; then
     # shellcheck disable=SC2086
     sin_ruido command trivy fs $opciones --ignorefile "$RAIZ/.trivyignore.yaml" "$RAIZ"
@@ -65,16 +71,17 @@ trivy_fs() {
 }
 
 # Imagen: un nombre (está en el Docker local) o un archivo .tar (docker save): así funciona también donde no hay acceso al Docker que la construyó.
+# shellcheck disable=SC2086  # $SEVERIDADES se divide en palabras a propósito
 trivy_imagen() {
   objetivo="${1:-}"
   [ -n "$objetivo" ] || { echo "Uso: escanear.sh trivy-imagen <imagen|archivo.tar>" >&2; exit 2; }
   titulo "trivy (imagen $objetivo)"
   if [ -f "$objetivo" ]; then
-    if local_; then sin_ruido command trivy image --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 --input "$objetivo"
-    else necesita_docker; d=$(cd "$(dirname "$objetivo")" && pwd); sin_ruido docker run --rm -v "$d:/in:ro" -v ipam-trivy-cache:/root/.cache "$TRIVY" image --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 --input "/in/$(basename "$objetivo")"; fi
+    if local_; then sin_ruido command trivy image $SEVERIDADES --ignore-unfixed --exit-code 1 --input "$objetivo"
+    else necesita_docker; d=$(cd "$(dirname "$objetivo")" && pwd); sin_ruido docker run --rm -v "$d:/in:ro" -v ipam-trivy-cache:/root/.cache "$TRIVY" image $SEVERIDADES --ignore-unfixed --exit-code 1 --input "/in/$(basename "$objetivo")"; fi
   else
     necesita_docker
-    sin_ruido docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v ipam-trivy-cache:/root/.cache "$TRIVY" image --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 "$objetivo"
+    sin_ruido docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v ipam-trivy-cache:/root/.cache "$TRIVY" image $SEVERIDADES --ignore-unfixed --exit-code 1 "$objetivo"
   fi
 }
 

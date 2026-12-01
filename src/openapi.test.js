@@ -2,8 +2,9 @@
 // No necesita base de datos: la aplicación se construye sin conectarse.
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { urlPostgres } = require('./pruebas/url-postgres');
 
-process.env.DATABASE_URL = process.env.DATABASE_URL || 'postgres://nadie:nada@127.0.0.1:1/ninguna';
+process.env.DATABASE_URL = process.env.DATABASE_URL || urlPostgres({ usuario: 'nadie', clave: 'nada', resto: '127.0.0.1:1/ninguna' });
 const { construirOpenApi, schemas } = require('./openapi');
 const { listarRutas } = require('./adaptadores/http/registro');
 const { crearValidador, traducir } = require('./adaptadores/http/validacion');

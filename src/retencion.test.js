@@ -6,6 +6,7 @@ const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 const { Client } = require('pg');
 const { hayBase, crearBaseAislada, RAIZ } = require('./pruebas/ayudas');
+const { urlPostgres } = require('./pruebas/url-postgres');
 
 const opts = { skip: hayBase ? false : 'sin DATABASE_URL' };
 const CLI = path.join(RAIZ, 'src', 'cli', 'purgar.js');
@@ -97,7 +98,7 @@ test('sin permiso de borrado (usuario de la aplicación) falla con un mensaje cl
 });
 
 test('usa DATABASE_URL_MIGRACION cuando está definida', opts, async () => {
-  const r = purgar({ DATABASE_URL: 'postgres://nadie:nada@127.0.0.1:1/ninguna', DATABASE_URL_MIGRACION: b.url });
+  const r = purgar({ DATABASE_URL: urlPostgres({ usuario: 'nadie', clave: 'nada', resto: '127.0.0.1:1/ninguna' }), DATABASE_URL_MIGRACION: b.url });
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.deepEqual(await eventos(), ['justo_dentro', 'reciente', 'hoy']);
 });

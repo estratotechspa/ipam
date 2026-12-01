@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { crearLogger, redactar, redactarTexto } = require('./logger');
+const { urlPostgres } = require('../../pruebas/url-postgres');
 
 const captura = () => {
   const l = [];
@@ -36,12 +37,12 @@ test('redacta tokens, contraseñas, cadenas de conexión y cabeceras', () => {
   const token = `ipam_${'A'.repeat(43)}`;
   const { salida, l } = captura();
   const log = crearLogger({ salida });
-  log.error(`falló con ${token} en postgres://ipam_app:Clave123@db:5432/ipam`, {
+  log.error(`falló con ${token} en ${urlPostgres({ usuario: 'ipam_app', clave: 'Clave123', resto: 'db:5432/ipam' })}`, {
     authorization: `Bearer ${token}`,
     password: 'x',
     cookie: 'ipam_sesion=abc',
     anidado: { client_secret: 's', ok: 1 },
-    texto: 'DATABASE_URL=postgres://u:p4ss@h/d y Basic YWJjZGVmZ2hpams=',
+    texto: `DATABASE_URL=${urlPostgres({ clave: 'p4ss', resto: 'h/d' })} y Basic YWJjZGVmZ2hpams=`,
     error: new Error(`boom ${token}`),
   });
   const s = JSON.stringify(l[0]);

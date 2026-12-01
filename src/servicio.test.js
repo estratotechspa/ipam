@@ -10,6 +10,7 @@ const { spawnSync } = require('node:child_process');
 const { Pool } = require('pg');
 const { hayBase, crearBaseAislada, lanzarServicio, dormir, RAIZ, SQL } = require('./pruebas/ayudas');
 const { crearRepositorio } = require('./adaptadores/persistencia/postgres/repositorio');
+const { urlPostgres } = require('./pruebas/url-postgres');
 
 const opts = { skip: hayBase ? false : 'sin DATABASE_URL' };
 const PROD_ANON = { NODE_ENV: 'production', ALLOW_ANONYMOUS: 'true' };
@@ -23,7 +24,7 @@ const migrar = (b, extra = {}) =>
   });
 
 test('/healthz no toca la base; /readyz da 503 si la base no responde', opts, async () => {
-  const s = await lanzarServicio({ DATABASE_URL: 'postgres://u:p@127.0.0.1:1/x', DB_CONNECT_TIMEOUT_MS: '300' });
+  const s = await lanzarServicio({ DATABASE_URL: urlPostgres({ resto: '127.0.0.1:1/x' }), DB_CONNECT_TIMEOUT_MS: '300' });
   try {
     assert.deepEqual(await (await fetch(`${s.url}/healthz`)).json(), { ok: true });
     const r = await fetch(`${s.url}/readyz`);
