@@ -14,7 +14,7 @@ El servicio `ipam-poc` de Render sigue la rama `main` con `autoDeploy: false`: c
    alter role ipam_migrador password '<CLAVE_MIGRADOR>';
    alter role ipam_app      password '<CLAVE_APP>';
    ```
-4. Migra con el rol migrador: `DATABASE_URL_MIGRACION='postgres://ipam_migrador.<ref>:…@<pooler>:5432/postgres?sslmode=require' DATABASE_SCHEMA=ipam npm run migrar` (o el workflow manual «Migrar POC» / el trabajo `poc:migrar`).
+4. Migra con el rol migrador: `DATABASE_URL_MIGRACION='postgres://ipam_migrador.<ref>:${CLAVE_MIGRADOR}@<pooler>:5432/postgres?sslmode=require' DATABASE_SCHEMA=ipam npm run migrar` (o el workflow manual «Migrar POC» / el trabajo `poc:migrar`).
 5. Como administrador: `mvp/db/supabase/01-rls.sql` (RLS) y, si quieres datos de ejemplo, `mvp/db/seed-poc.sql` (**rangos ficticios**).
 6. **Cada vez que una migración agregue tablas** (p. ej. la versión 10 agregó `direcciones_ip`; las versiones 11 a 13 solo agregan columnas la 14 amplía la lista de ambientes y la 15 agrega la tabla `pool_uso` la 16 el nombre opcional de cada rango y la 17 los límites de máscara por pool, así que tras migrar a la 15 hay que volver a ejecutar `01-rls.sql`; el POC debe migrarse **antes** de desplegar el código), vuelve a ejecutar `01-rls.sql` como administrador: es idempotente y deja la tabla nueva con RLS activo como las demás.
 

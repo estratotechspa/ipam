@@ -54,7 +54,7 @@ def('SOLICITUD_TIMEOUT_MS', 'entero', 30000, 'Tiempo máximo que el servidor esp
 // Base de datos (recurso adjunto)
 def('DATABASE_URL', 'texto', '', 'Cadena de conexión a PostgreSQL de la aplicación (usuario con permisos DML).', {
   secreta: true,
-  ejemplo: 'postgres://ipam_app:CLAVE@host:5432/ipam?sslmode=require',
+  ejemplo: 'postgres://ipam_app@host:5432/ipam?sslmode=require',
 });
 def('DATABASE_HOST', 'texto', '', 'Host o dirección IP de la base de datos PostgreSQL.', { ejemplo: '10.0.0.5' });
 def('DATABASE_PORT', 'entero', 5432, 'Puerto de la base de datos PostgreSQL.', { min: 1, max: 65535 });
@@ -66,7 +66,7 @@ def('DATABASE_PASSWORD', 'texto', '', 'Contraseña de la base de datos.', { secr
 def('DATABASE_PASS', 'texto', '', 'Alias alternativo para la contraseña de la base de datos.', { secreta: true });
 def('DATABASE_URL_MIGRACION', 'texto', '', 'Cadena de conexión del usuario migrador (DDL). Solo la usa `npm run migrar`. Si falta, se usa DATABASE_URL.', {
   secreta: true,
-  ejemplo: 'postgres://ipam_migrador:CLAVE@host:5432/ipam',
+  ejemplo: 'postgres://ipam_migrador@host:5432/ipam',
 });
 def('DATABASE_SCHEMA', 'texto', 'public', 'Esquema de PostgreSQL donde viven las tablas del IPAM.', { ejemplo: 'ipam' });
 def(

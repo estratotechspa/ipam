@@ -8,7 +8,7 @@ const REDACTADO = '[REDACTADO]';
 // Patrones que delatan una credencial aunque aparezca dentro de un texto cualquiera.
 const PATRONES = [
   [/ipam_[A-Za-z0-9_-]{20,}/g, 'ipam_[REDACTADO]'],
-  [/(\b[a-z][a-z0-9+.-]*:\/\/[^\s:@/]+):[^\s@/]+@/gi, '$1:***@'], // postgres://usuario:clave@host
+  [/(\b[a-z][a-z0-9+.-]*:\/\/[^\s:@/]+):[^\s@/]+@/gi, '$1:***@'], // URL con usuario y clave antes de «@»
   [/\b(Bearer|Basic)\s+[A-Za-z0-9._~+/=-]{8,}/gi, '$1 [REDACTADO]'],
   [/\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}/g, '[JWT-REDACTADO]'],
   [/(sha256=)[a-f0-9]{16,}/gi, '$1[REDACTADO]'],

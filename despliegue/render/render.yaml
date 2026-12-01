@@ -20,7 +20,7 @@ services:
         value: todos
       - key: DATABASE_SCHEMA
         value: ipam
-      - key: DATABASE_URL        # postgres://ipam_app.<ref>:<clave>@<host-del-pooler>:5432/postgres?sslmode=require  (modo SESIÓN, puerto 5432; NUNCA 6543)
+      - key: DATABASE_URL        # postgres://ipam_app.<ref>:${CLAVE_APP}@<host-del-pooler>:5432/postgres?sslmode=require  (modo SESIÓN, puerto 5432; NUNCA 6543)
         sync: false
       - key: COOKIE_SECURE
         value: "true"

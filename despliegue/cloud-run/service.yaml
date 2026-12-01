@@ -34,7 +34,7 @@ spec:
             - {name: PUBLIC_URL, value: "https://ipam.ejemplo.interno"}
             # Conexión por socket de Cloud SQL (el usuario ipam_app solo tiene permisos de datos; ver docs/ACCESO-Y-SEGURIDAD.md)
             - name: DATABASE_URL
-              valueFrom: {secretKeyRef: {name: ipam-database-url, key: latest}}     # postgres://ipam_app:CLAVE@/ipam?host=/cloudsql/PROYECTO:REGION:INSTANCIA
+              valueFrom: {secretKeyRef: {name: ipam-database-url, key: latest}}     # postgres://ipam_app:${CLAVE_APP}@/ipam?host=/cloudsql/PROYECTO:REGION:INSTANCIA
             - name: APP_USER
               valueFrom: {secretKeyRef: {name: ipam-app-user, key: latest}}
             - name: APP_PASS

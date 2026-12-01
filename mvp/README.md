@@ -44,8 +44,8 @@ docker build -t ghcr.io/TU_ORG/ipam:0.1.0 . && docker push ghcr.io/TU_ORG/ipam:0
 # 1) Secretos creados por ti en el clúster (no quedan en values ni en git):
 kubectl create namespace ipam
 kubectl -n ipam create secret generic ipam-secrets \
-  --from-literal=DATABASE_URL='postgres://ipam:CLAVE@ipam-ipam-db:5432/ipam' \
-  --from-literal=POSTGRES_PASSWORD='CLAVE' \
+  --from-literal=DATABASE_URL="postgres://ipam:${CLAVE_BD}@ipam-ipam-db:5432/ipam" \
+  --from-literal=POSTGRES_PASSWORD="${CLAVE_BD}" \
   --from-literal=APP_USER='admin' --from-literal=APP_PASS='...' \
   --from-literal=JIRA_WEBHOOK_SECRET='...'
 
@@ -96,7 +96,7 @@ Nada de «EstratoTech» está escrito en el código ni en la imagen: nombre, col
 - La contraseña de la base, los secretos de OIDC/Jira y la marca viven en Secret/ConfigMap/values: se reinstala el chart en el nuevo clúster con otros valores y se importa el JSON.
 
 ## Seguridad del contenedor y del chart
-- **Imagen:** dos etapas; runtime `gcr.io/distroless/nodejs22-debian13` (Node 22, la versión con la que se prueba todo) fijado por digest (sin shell ni gestor de paquetes; Trivy bloquea CRITICAL/HIGH con parche en el CI). Usuario `65532`, sistema de archivos de solo lectura, sin capacidades Linux.
+- **Imagen:** dos etapas; runtime `gcr.io/distroless/nodejs24-debian13` (Node 24, la base del arquetipo corporativo y la versión con la que se prueba todo) fijado por digest (sin shell ni gestor de paquetes; Trivy bloquea cualquier severidad con parche en el CI). Usuario `65532`, sistema de archivos de solo lectura, sin capacidades Linux.
 - **Imagen propia del cliente:** `docker build --build-arg BASE_IMAGE=<su-imagen-node> --build-arg BUILD_IMAGE=<su-imagen-node> .` (Node ≥ 20 en el PATH, usuario no root).
 - **Chart:** `seccomp RuntimeDefault`, ServiceAccount propia sin token montado, `NetworkPolicy` (`networkPolicy.*`; `ingressFrom` para limitar quién llega a la app), Postgres y Job con filesystem de solo lectura y límites de recursos.
 - **Cabeceras HTTP:** `helmet` con CSP estricta (`script-src 'self'`). Detrás de un ingress: `TRUST_PROXY=1`; con acceso solo por HTTPS: `HSTS=true`.

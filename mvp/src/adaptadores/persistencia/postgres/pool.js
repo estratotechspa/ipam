@@ -12,12 +12,12 @@ const EQUIVALENCIAS = { disable: 'disable', require: 'require', 'verify-ca': 've
 /**
  * Separa la URL de los parámetros de TLS y decide el modo.
  * No usa `new URL()` a propósito: rechaza las URL con host vacío como la del socket de Cloud SQL
- * (postgres://usuario:clave@/base?host=/cloudsql/proyecto:region:instancia).
+ * (postgres://USUARIO…@/base?host=/cloudsql/proyecto:region:instancia).
  */
 function resolverConexion(url, modoSsl = '') {
   const texto = String(url || '');
   if (!/^postgres(ql)?:\/\/.+/i.test(texto))
-    throw new ErrorDeConfiguracion(['DATABASE_URL no es una URL de PostgreSQL válida (postgres://usuario:clave@host:5432/base).']);
+    throw new ErrorDeConfiguracion(['DATABASE_URL no es una URL de PostgreSQL válida (formato postgres://USUARIO…@HOST:5432/BASE).']);
   const i = texto.indexOf('?');
   const base = i === -1 ? texto : texto.slice(0, i);
   const params = new URLSearchParams(i === -1 ? '' : texto.slice(i + 1));

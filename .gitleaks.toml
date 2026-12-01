@@ -8,3 +8,17 @@ description = "Valores de ejemplo de la documentación OpenAPI (no son secretos)
 # Los ejemplos de tokens de servicio de src/openapi.js (ramas feat/ipam-*) siempre empiezan con «ipam_AbCd».
 # Un token real tiene otro prefijo aleatorio, así que esta excepción no oculta secretos de verdad.
 regexes = ['''ipam_AbCd''']
+
+# Equivalente local de la regla «Password in URL» de GitLab Secret Detection (arquetipo corporativo). Las reglas por defecto de
+# Gitleaks no la traen: por eso el escaneo local daba verde y el de GitLab marcaba 6 hallazgos críticos (MR GDVOS-102).
+# Se marca cualquier URL con usuario y clave literales antes de «@». NO se marcan las claves que vienen de una
+# variable (${VAR}, %s), que es la forma correcta de documentarlas. En las pruebas usa src/pruebas/url-postgres.js.
+[[rules]]
+id = "password-in-url"
+description = "Contraseña escrita dentro de una URL (equivalente a «Password in URL» de GitLab)"
+regex = '''[a-zA-Z][a-zA-Z0-9+.-]{1,15}://[^\s/:@$'"`]{1,64}:[^\s/:@$%'"`][^\s/:@'"`]{0,127}@'''
+keywords = ["://"]
+
+[rules.allowlist]
+description = "Base PostgreSQL efímera de CI (servicio del propio job, se destruye al terminar; su clave está a la vista en POSTGRES_PASSWORD)"
+regexes = ['''://ipam:ci@''']

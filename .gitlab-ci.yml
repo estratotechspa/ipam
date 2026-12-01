@@ -13,7 +13,7 @@ workflow:
     - if: $CI_PIPELINE_SOURCE == "schedule"
 
 default:
-  image: node:22-bookworm@sha256:63538dfe497cc29dfafdda25ada09b46db68a3f4cc205abf1f5d6bf0913f3384
+  image: node:24-bookworm@sha256:cc20f01f0ea153efb1ec65804424f45637920784bba93874171d228c386fcb5f
   cache:
     key: {files: [mvp/package-lock.json]}
     paths: [.npm/]

@@ -3,6 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { hayBase, crearBaseAislada, lanzarServicio, dormir } = require('./pruebas/ayudas');
 const { ipEnRedes } = require('./adaptadores/http/rutas/metricas');
+const { urlPostgres } = require('./pruebas/url-postgres');
 
 const opts = { skip: hayBase ? false : 'sin DATABASE_URL' };
 const ADM = { 'X-Requested-With': 'ipam', 'Content-Type': 'application/json' };
@@ -177,7 +178,7 @@ test('los medidores salen de la base: dos réplicas ven lo mismo; y con la base 
       undefined,
       'los contadores son por réplica',
     );
-    caida = await lanzarServicio({ DATABASE_URL: 'postgres://u:p@127.0.0.1:1/x', DB_CONNECT_TIMEOUT_MS: '300', METRICS_TOKEN: TOKEN_METRICAS });
+    caida = await lanzarServicio({ DATABASE_URL: urlPostgres({ resto: '127.0.0.1:1/x' }), DB_CONNECT_TIMEOUT_MS: '300', METRICS_TOKEN: TOKEN_METRICAS });
     const r = await fetch(`${caida.url}/metrics`, { headers: { Authorization: `Bearer ${TOKEN_METRICAS}` } });
     assert.equal(r.status, 200);
     assert.equal(valor(await r.text(), 'ipam_db_up'), 0);
